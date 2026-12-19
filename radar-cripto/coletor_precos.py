@@ -26,7 +26,7 @@ INTERVALO = "1m"
 MINUTO_MS = 60_000
 LIMITE_POR_PEDIDO = 1000  # máximo aceito pela Binance
 
-BANCO_PADRAO = Path(__file__).with_name("dados") / "precos.db"
+BANCO_PADRAO = Path(__file__).with_name("dados") / "radar.db"
 
 log = logging.getLogger("coletor")
 
