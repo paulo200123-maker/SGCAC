@@ -61,11 +61,54 @@ SELECT datetime(publicado_ms/1000, 'unixepoch') AS quando, fonte, titulo
 FROM noticias WHERE moedas LIKE '%BTC%' ORDER BY publicado_ms DESC LIMIT 20;
 ```
 
+## Etapa 3: sentimento, tema e tentativas de previsão (pronta)
+
+`sentimento.py` dá a cada notícia uma nota de **-1** (ruim para o preço) a
+**+1** (boa), usando listas de palavras em português e inglês, e marca os
+temas (regulação, segurança, tecnologia/IA, institucional, macro, exchange,
+mercado). As listas ficam no topo do arquivo e podem ser ajustadas.
+Teste rápido: `python sentimento.py "Bitcoin despenca após hack em exchange"`.
+
+`previsao.py` faz, a cada hora cheia, uma **tentativa de previsão** para BTC e
+ETH: junta o sentimento das notícias das últimas 6 horas (as mais novas
+pesam mais) e registra "alta", "queda" ou "estavel" para daqui a 1h, 4h e
+24h, com o preço do momento. Quando o prazo vence, confere com o preço real.
+
+## Como rodar o teste de uma semana
+
+```bash
+pip install -r requirements.txt
+python radar.py rodar          # deixe rodando (servidor na nuvem ou computador ligado)
+```
+
+Isso coleta preços a cada minuto, notícias a cada 5 minutos, registra
+previsões a cada hora e confere as vencidas. A qualquer momento (ou no fim
+da semana):
+
+```bash
+python radar.py relatorio
+```
+
+O relatório mostra, por moeda e prazo, o acerto do radar e uma
+**referência ingênua** (chutar sempre o resultado mais comum). O radar só
+mostra sinal de verdade se ganhar dessa referência com folga. Ele também
+mostra a variação média do preço quando o radar previu alta e quando previu
+queda.
+
+Em uma semana são cerca de 168 previsões por moeda e prazo (só 7 rodadas
+independentes no prazo de 24h), então o resultado ainda pode ser sorte.
+
+Para manter rodando num servidor Linux mesmo depois de sair do terminal:
+
+```bash
+nohup python radar.py rodar > radar.log 2>&1 &
+```
+
 ## Próximas etapas
 
-3. **Sentimento e tema**: classificar cada notícia (positiva/negativa, assunto).
-4. **Análise**: comparar notícias com o que o preço fez nas horas seguintes,
-   usando o histórico, para ver que tipo de notícia realmente antecipava movimento.
+4. **Análise**: depois da semana, ver quais temas e fontes realmente antecipavam
+   movimento e ajustar pesos e listas de palavras (ou trocar a classificação por um
+   modelo de linguagem).
 5. **Alertas**: avisar quando aparecer algo relevante.
 
 > O sistema organiza informação e mede padrões do passado; não garante

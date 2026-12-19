@@ -85,6 +85,11 @@ def abrir_banco(caminho: Path | str) -> sqlite3.Connection:
     if str(caminho) != ":memory:":
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(caminho)
+    criar_tabela_noticias(conn)
+    return conn
+
+
+def criar_tabela_noticias(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS noticias (
@@ -102,7 +107,6 @@ def abrir_banco(caminho: Path | str) -> sqlite3.Connection:
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_noticias_publicado ON noticias(publicado_ms)"
     )
-    return conn
 
 
 def _texto_limpo(valor: str | None) -> str:

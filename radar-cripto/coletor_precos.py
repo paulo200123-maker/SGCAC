@@ -35,6 +35,11 @@ def abrir_banco(caminho: Path | str) -> sqlite3.Connection:
     if str(caminho) != ":memory:":
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(caminho)
+    criar_tabela_precos(conn)
+    return conn
+
+
+def criar_tabela_precos(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS precos (
@@ -51,7 +56,6 @@ def abrir_banco(caminho: Path | str) -> sqlite3.Connection:
         )
         """
     )
-    return conn
 
 
 def ultimo_candle_ms(conn: sqlite3.Connection, simbolo: str) -> int | None:
